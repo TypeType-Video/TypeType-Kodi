@@ -1,0 +1,168 @@
+# Kodi Media Center language file
+# Addon Name: TypeType
+# Addon id: plugin.video.typetype
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: fr_FR\n"
+
+msgctxt "#30000"
+msgid "Server"
+msgstr "Serveur"
+
+msgctxt "#30001"
+msgid "Server address"
+msgstr "Adresse du serveur"
+
+msgctxt "#30002"
+msgid "Sign in"
+msgstr "Se connecter"
+
+msgctxt "#30003"
+msgid "Sign out"
+msgstr "Se déconnecter"
+
+msgctxt "#30004"
+msgid "Maximum video quality"
+msgstr "Qualité vidéo maximale"
+
+msgctxt "#30010"
+msgid "Subscriptions"
+msgstr "Abonnements"
+
+msgctxt "#30011"
+msgid "Home"
+msgstr "Accueil"
+
+msgctxt "#30012"
+msgid "History"
+msgstr "Historique"
+
+msgctxt "#30013"
+msgid "Watch later"
+msgstr "À regarder plus tard"
+
+msgctxt "#30014"
+msgid "Favorites"
+msgstr "Favoris"
+
+msgctxt "#30015"
+msgid "Playlists"
+msgstr "Playlists"
+
+msgctxt "#30016"
+msgid "Search"
+msgstr "Rechercher"
+
+msgctxt "#30017"
+msgid "Services"
+msgstr "Services"
+
+msgctxt "#30018"
+msgid "Next page"
+msgstr "Page suivante"
+
+msgctxt "#30019"
+msgid "Go to the channel"
+msgstr "Aller à la chaîne"
+
+msgctxt "#30020"
+msgid "Search {0}"
+msgstr "Rechercher dans {0}"
+
+msgctxt "#30021"
+msgid "Resume from {0}"
+msgstr "Reprendre à {0}"
+
+msgctxt "#30022"
+msgid "Start from the beginning"
+msgstr "Reprendre au début"
+
+msgctxt "#30023"
+msgid "Signed in as {0}"
+msgstr "Connecté en tant que {0}"
+
+msgctxt "#30024"
+msgid "Signed out"
+msgstr "Déconnecté"
+
+msgctxt "#30030"
+msgid "Sign in to TypeType"
+msgstr "Connexion à TypeType"
+
+msgctxt "#30031"
+msgid "On your phone or computer, open {0} and enter this code:"
+msgstr "Sur ton téléphone ou ton ordinateur, ouvre {0} et saisis ce code :"
+
+msgctxt "#30032"
+msgid "The code expired. Try again."
+msgstr "Le code a expiré. Réessaie."
+
+msgctxt "#30033"
+msgid "The sign-in was refused."
+msgstr "La connexion a été refusée."
+
+msgctxt "#30034"
+msgid "Set the server address in the add-on settings first."
+msgstr "Indique d'abord l'adresse du serveur dans les réglages de l'extension."
+
+msgctxt "#30035"
+msgid "This server does not allow signing in with a code."
+msgstr "Ce serveur n'autorise pas la connexion avec un code."
+
+msgctxt "#30036"
+msgid "The server cannot be reached."
+msgstr "Le serveur est injoignable."
+
+msgctxt "#30037"
+msgid "This address is not a TypeType server, or its version is not supported."
+msgstr "Cette adresse n'est pas un serveur TypeType, ou sa version n'est pas prise en charge."
+
+msgctxt "#30038"
+msgid "Sign in from the add-on settings to see this."
+msgstr "Connecte-toi depuis les réglages de l'extension pour voir cela."
+
+msgctxt "#30039"
+msgid "Nothing here yet."
+msgstr "Rien ici pour l'instant."
+
+msgctxt "#30040"
+msgid "Something went wrong on the server."
+msgstr "Le serveur a rencontré un problème."
+
+msgctxt "#30041"
+msgid "This video cannot be played here."
+msgstr "Cette vidéo ne peut pas être lue ici."
+
+msgctxt "#30050"
+msgid "{0} took too long to answer. Try again in a moment."
+msgstr "{0} a mis trop de temps à répondre. Réessaie dans un instant."
+
+msgctxt "#30051"
+msgid "{0} failed on this request. The problem is in the plugin, not in TypeType."
+msgstr "{0} a échoué sur cette demande. Le problème vient du plugin, pas de TypeType."
+
+msgctxt "#30052"
+msgid "{0} is paused on this server after repeated failures. Try again later."
+msgstr "{0} est en pause sur ce serveur après plusieurs échecs. Réessaie plus tard."
+
+msgctxt "#30053"
+msgid "{0} does not understand this link or request."
+msgstr "{0} ne comprend pas ce lien ou cette demande."
+
+msgctxt "#30054"
+msgid "{0} does not offer this."
+msgstr "{0} ne propose pas cela."
+
+msgctxt "#30055"
+msgid "The site {0} reads from is not answering right now."
+msgstr "Le site que lit {0} ne répond pas pour l'instant."
+
+msgctxt "#30056"
+msgid "This no longer exists on the site {0} reads from."
+msgstr "Ce contenu n'existe plus sur le site que lit {0}."
+
+msgctxt "#30057"
+msgid "The site {0} reads from refused the request."
+msgstr "Le site que lit {0} a refusé la demande."
