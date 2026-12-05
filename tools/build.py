@@ -45,7 +45,15 @@ def plugin_zip():
         for name in PLUGIN_FILES:
             add_tree(archive, ROOT / name, PLUGIN_ID)
     checksum(target)
+    publish_icon(PLUGIN_ID, "resources/icon.png")
     return addon_xml
+
+
+def publish_icon(addon_id, asset):
+    """Before an add-on is installed, Kodi shows the icon it reads from <repository>/<add-on id>/<asset path>."""
+    target = DIST / addon_id / asset
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(ROOT / "resources" / "icon.png", target)
 
 
 def repository_zip(url):
@@ -56,6 +64,7 @@ def repository_zip(url):
         archive.writestr(f"{REPO_ID}/addon.xml", addon_xml)
         archive.write(ROOT / "resources" / "icon.png", f"{REPO_ID}/icon.png")
     checksum(target)
+    publish_icon(REPO_ID, "icon.png")
     shutil.copy(target, DIST / target.name)
     return addon_xml
 
