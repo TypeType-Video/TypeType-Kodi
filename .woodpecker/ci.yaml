@@ -1,0 +1,22 @@
+clone:
+  git:
+    image: woodpeckerci/plugin-git:2.10.0@sha256:0f06b03ec33137b556c77538563f66c400339052d0c5199d4c3ad1a2a37e1964
+    settings:
+      depth: 1
+
+when:
+  - event: push
+    branch: [dev, main]
+  - event: pull_request
+  - event: manual
+
+steps:
+  - name: test
+    image: python:3.12.16-bookworm@sha256:d1f53c761efb83cc3c238a8ee02e85384c7482f2b282fcbc817e5a38e3d55cd7
+    commands:
+      - git config --global --add safe.directory "$PWD"
+      - python -m compileall -q main.py resources tools tests
+      - python tools/strings.py
+      - git diff --exit-code resources/language
+      - python -m unittest discover -s tests -t . -v
+      - python tools/build.py
