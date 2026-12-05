@@ -57,15 +57,20 @@ def repository_zip(url):
         archive.write(ROOT / "resources" / "icon.png", f"{REPO_ID}/icon.png")
     checksum(target)
     shutil.copy(target, DIST / target.name)
-    install_page(target.name)
     return addon_xml
 
 
-def install_page(name):
-    """Kodi browses a source as a folder and reads the links of its page; GitHub Pages lists no folder by itself."""
-    (DIST / "index.html").write_text(
-        '<!DOCTYPE html>\n<html><head><meta charset="utf-8"><title>TypeType for Kodi</title></head>\n'
-        f'<body><a href="{name}">{name}</a></body></html>\n', encoding="utf-8")
+def folder_pages():
+    """Kodi browses a source as a folder by reading the links of its page, and GitHub Pages lists no folder by itself.
+    Each page lists every file of its folder: Kodi caches a listing and treats any file missing from it as absent,
+    so a page that only linked the zip made addons.xml unreadable until Kodi restarted. Subfolders stay unlisted, so
+    the zip install dialog shows only the repository zip."""
+    for folder in [DIST, *sorted(p for p in DIST.rglob("*") if p.is_dir())]:
+        names = [p.name for p in sorted(folder.iterdir()) if p.is_file()]
+        links = "".join(f'<a href="{n}">{n}</a><br>\n' for n in names)
+        (folder / "index.html").write_text(
+            '<!DOCTYPE html>\n<html><head><meta charset="utf-8"><title>TypeType for Kodi</title></head>\n'
+            f"<body>\n{links}</body></html>\n", encoding="utf-8")
 
 
 def body(addon_xml):
@@ -83,6 +88,7 @@ def main():
         "\n".join(body(a) for a in addons) + "\n</addons>\n"
     (DIST / "addons.xml").write_text(index, encoding="utf-8")
     (DIST / "addons.xml.md5").write_text(hashlib.md5(index.encode()).hexdigest(), encoding="utf-8")
+    folder_pages()
     print(f"dist/ ready for {url}")
 
 
