@@ -57,7 +57,15 @@ def repository_zip(url):
         archive.write(ROOT / "resources" / "icon.png", f"{REPO_ID}/icon.png")
     checksum(target)
     shutil.copy(target, DIST / target.name)
+    install_page(target.name)
     return addon_xml
+
+
+def install_page(name):
+    """Kodi browses a source as a folder and reads the links of its page; GitHub Pages lists no folder by itself."""
+    (DIST / "index.html").write_text(
+        '<!DOCTYPE html>\n<html><head><meta charset="utf-8"><title>TypeType for Kodi</title></head>\n'
+        f'<body><a href="{name}">{name}</a></body></html>\n', encoding="utf-8")
 
 
 def body(addon_xml):
