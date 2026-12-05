@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<settings version="1">
+  <section id="plugin.video.typetype">
+    <category id="server" label="30000">
+      <group id="1">
+        <setting id="server" type="string" label="30001">
+          <level>0</level>
+          <default/>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>30001</heading>
+          </control>
+        </setting>
+        <setting id="max_height" type="string" label="30004">
+          <level>0</level>
+          <default>1080</default>
+          <constraints>
+            <options>
+              <option label="2160p">2160</option>
+              <option label="1440p">1440</option>
+              <option label="1080p">1080</option>
+              <option label="720p">720</option>
+              <option label="480p">480</option>
+            </options>
+          </constraints>
+          <control type="list" format="string"/>
+        </setting>
+        <setting id="signin" type="action" label="30002">
+          <level>0</level>
+          <data>RunPlugin(plugin://plugin.video.typetype/?action=signin)</data>
+          <control type="button" format="action"/>
+        </setting>
+        <setting id="signout" type="action" label="30003">
+          <level>0</level>
+          <data>RunPlugin(plugin://plugin.video.typetype/?action=signout)</data>
+          <control type="button" format="action"/>
+        </setting>
+      </group>
+    </category>
+  </section>
+</settings>

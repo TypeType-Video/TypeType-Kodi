@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="plugin.video.typetype" name="TypeType" version="0.1.0" provider-name="Priveetee">
+  <requires>
+    <import addon="xbmc.python" version="3.0.1"/>
+    <import addon="inputstream.adaptive" version="21.0.0"/>
+  </requires>
+  <extension point="xbmc.python.pluginsource" library="main.py">
+    <provides>video</provides>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Watch your TypeType server</summary>
+    <summary lang="fr_FR">Regarder ton serveur TypeType</summary>
+    <description lang="en_GB">Sign in with a code, then watch your subscriptions, history, playlists, search and every service your TypeType server offers, plugins included. Your position is saved on the server.</description>
+    <description lang="fr_FR">Connecte-toi avec un code, puis regarde tes abonnements, ton historique, tes playlists, la recherche et chaque service de ton serveur TypeType, plugins compris. Ta position est enregistrée sur le serveur.</description>
+    <platform>all</platform>
+    <license>GPL-3.0-only</license>
+    <website>https://typetype.video</website>
+    <source>https://github.com/TypeType-Video/TypeType-Kodi</source>
+    <assets>
+      <icon>resources/icon.png</icon>
+    </assets>
+  </extension>
+</addon>
