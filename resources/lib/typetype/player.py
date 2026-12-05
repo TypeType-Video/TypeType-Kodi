@@ -1,0 +1,152 @@
+import urllib.parse
+
+import xbmc
+import xbmcgui
+import xbmcplugin
+
+from . import streams
+from .client import ApiError
+from .ui import ADDON, client, show_error, text
+from .videos import clock
+
+SAVE_EVERY_S = 10
+START_TIMEOUT_S = 60
+RESUME_MIN_MS = 5000
+
+
+def max_height():
+    try:
+        return int(ADDON.getSettingString("max_height") or 1080)
+    except ValueError:
+        return 1080
+
+
+def saved_position(api, url):
+    try:
+        return int((api.get("progress/" + urllib.parse.quote(url, safe="")) or {}).get("position") or 0)
+    except ApiError as failure:
+        if failure.status == 404:
+            return 0
+        raise
+
+
+def history_paused(api):
+    try:
+        return bool((api.get("settings") or {}).get("disableWatchHistory"))
+    except ApiError:
+        return False
+
+
+def choose_start(position_ms, duration_s):
+    """Offers to resume like the TV: only past the first seconds and before the last ten."""
+    if position_ms < RESUME_MIN_MS or (duration_s and position_ms > duration_s * 1000 - 10000):
+        return 0
+    choice = xbmcgui.Dialog().contextmenu([text(30021, clock(position_ms // 1000)), text(30022)])
+    if choice < 0:
+        return None
+    return position_ms if choice == 0 else 0
+
+
+def play(handle, params):
+    api = client()
+    if api is None:
+        xbmcplugin.setResolvedUrl(handle, False, xbmcgui.ListItem())
+        return
+    url = params["url"]
+    signed_in = bool(api.store.get("access_token"))
+    try:
+        start = choose_start(saved_position(api, url), int(params.get("duration") or 0)) if signed_in else 0
+        if start is None:
+            xbmcplugin.setResolvedUrl(handle, False, xbmcgui.ListItem())
+            return
+        source = streams.resolve(api, url, start, max_height())
+    except ApiError as failure:
+        show_error(failure)
+        xbmcplugin.setResolvedUrl(handle, False, xbmcgui.ListItem())
+        return
+    if source is None:
+        show_error(ApiError(422, "no_playable_streams"))
+        xbmcplugin.setResolvedUrl(handle, False, xbmcgui.ListItem())
+        return
+    item = xbmcgui.ListItem(params.get("title", ""), path=source.url)
+    item.setMimeType(source.mime)
+    item.setContentLookup(False)
+    if source.mime in (streams.HLS, streams.DASH):
+        item.setProperty("inputstream", "inputstream.adaptive")
+        headers = "User-Agent=TypeType-Kodi%2F1"
+        token = api.store.get("access_token")
+        if token:
+            headers += "&Authorization=" + urllib.parse.quote("Bearer " + token)
+        item.setProperty("inputstream.adaptive.manifest_headers", headers)
+        item.setProperty("inputstream.adaptive.stream_headers", headers)
+    xbmcplugin.setResolvedUrl(handle, True, item)
+    if signed_in and not source.live:
+        Tracker(api, params, start, source.starts_at_resume, record=not history_paused(api)).run()
+
+
+class Tracker(xbmc.Player):
+    """Follows the playback this call started and keeps the server's position and history up to date."""
+
+    def __init__(self, api, params, start_ms, starts_at_resume, record):
+        super().__init__()
+        self.api = api
+        self.params = params
+        self.start_ms = start_ms
+        self.starts_at_resume = starts_at_resume
+        self.offset_ms = 0
+        self.record = record
+        self.position_ms = start_ms
+        self.av_started = False
+
+    def onAVStarted(self):
+        self.av_started = True
+
+    def run(self):
+        monitor = xbmc.Monitor()
+        waited = 0
+        while not self.av_started:
+            if monitor.waitForAbort(0.5) or waited > START_TIMEOUT_S * 2:
+                return
+            waited += 1
+        if self.start_ms and self.starts_at_resume:
+            # A manifest that begins at the resume point plays from there, but Kodi may count its clock from 0.
+            clock_ms = int(self.getTime() * 1000)
+            if clock_ms < self.start_ms - 10000:
+                self.offset_ms = self.start_ms - clock_ms
+        elif self.start_ms:
+            # Kodi drops a start offset on a resolved adaptive stream, so the resume point is a seek once audio and
+            # video run.
+            self.seekTime(self.start_ms / 1000)
+        self.save(first=True)
+        since = 0
+        while not monitor.abortRequested() and self.isPlayingVideo():
+            try:
+                self.position_ms = int(self.getTime() * 1000) + self.offset_ms
+            except RuntimeError:
+                break
+            since += 1
+            if since >= SAVE_EVERY_S:
+                since = 0
+                self.save()
+            monitor.waitForAbort(1)
+        self.save()
+
+    def save(self, first=False):
+        if not self.record:
+            return
+        url = self.params["url"]
+        try:
+            if first:
+                self.api.call("POST", "history", body={
+                    "url": url,
+                    "title": self.params.get("title", ""),
+                    "thumbnail": self.params.get("thumb", ""),
+                    "duration": int(self.params.get("duration") or 0),
+                    "channelName": self.params.get("channel", ""),
+                    "channelUrl": self.params.get("channel_url", ""),
+                    "channelAvatar": self.params.get("avatar", ""),
+                    "progress": self.position_ms // 1000,
+                })
+            self.api.call("PUT", "progress", {"url": url}, {"position": self.position_ms})
+        except ApiError as failure:
+            xbmc.log(f"[TypeType] progress not saved: {failure.status} {failure.code}", xbmc.LOGWARNING)
