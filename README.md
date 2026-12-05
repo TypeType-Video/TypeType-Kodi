@@ -1,4 +1,10 @@
-# TypeType for Kodi
+<div align="center">
+  <img src="https://raw.githubusercontent.com/TypeType-Video/TypeType/main/assets/banner.svg" alt="TypeType" width="100%">
+  <h1>TypeType for Kodi</h1>
+  <p>Watch your TypeType server from Kodi.</p>
+</div>
+
+You want to know the current position of TypeType about AI ? Go check [this](https://github.com/TypeType-Video/TypeType/blob/dev/AI_TRANSPARENCY.md).
 
 A Kodi add-on for your TypeType server: sign in with a code, then watch your subscriptions, home, history, watch
 later, favorites, playlists and search, on every service your server offers, plugin services included. Your
