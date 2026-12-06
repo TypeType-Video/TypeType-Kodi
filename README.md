@@ -19,9 +19,10 @@ position and history are saved on the server, so the web, Android and TV apps pi
 
 ## Install
 
-1. Download `repository.typetype-<version>.zip` from the latest release.
-2. In Kodi, open Add-ons, Install from zip file, and pick that file. Kodi asks once to allow unknown sources.
-3. Open Install from repository, TypeType repository, Video add-ons, TypeType, and install it. Updates then come
+1. In Kodi, open Settings, System, Add-ons, and turn on Unknown sources.
+2. Open Settings, File manager, Add source, enter `https://typetype-video.github.io/TypeType-Kodi/`, and press OK.
+3. Open Add-ons, Install from zip file, pick that source, then `repository.typetype-1.0.0.zip`.
+4. Open Install from repository, TypeType repository, Video add-ons, TypeType, and install it. Updates then come
    through the repository.
 
 ## Sign in
