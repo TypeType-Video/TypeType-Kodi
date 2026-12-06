@@ -18,11 +18,10 @@ def service_of(url):
 
 
 class Source:
-    def __init__(self, url, mime, live=False, starts_at_resume=False):
+    def __init__(self, url, mime, live=False):
         self.url = url
         self.mime = mime
         self.live = live
-        self.starts_at_resume = starts_at_resume
 
 
 def youtube_id(url):
@@ -48,7 +47,7 @@ def youtube_formats(stream, max_height):
     return video, audio
 
 
-def resolve(client, url, start_ms=0, max_height=1080):
+def resolve(client, url, max_height=1080):
     """What Kodi plays: one address per video. YouTube plays its SABR session as one static manifest, BiliBili the
     server's MPD over its direct streams, NicoNico the server's HLS master over its separate playlists, and plugins
     their signed link."""
@@ -57,11 +56,8 @@ def resolve(client, url, start_ms=0, max_height=1080):
         video_id = youtube_id(url)
         if video_id is None:
             return None
-        # A SABR session cannot jump far from where it streams, so a resumed video opens a session that starts
-        # there instead of seeking.
         video, audio = youtube_formats(client.get("streams/youtube/sabr", {"url": url}) or {}, max_height)
-        query = {"videoItag": video, "audioItag": audio, "startTimeMs": start_ms if start_ms > 0 else None}
-        return Source(client.url("sabr/manifest/" + video_id, query), DASH, starts_at_resume=start_ms > 0)
+        return Source(client.url("sabr/manifest/" + video_id, {"videoItag": video, "audioItag": audio}), DASH)
     if kind in ("bilibili", "niconico"):
         stream = client.get("streams/" + kind, {"url": url}) or {}
         if stream.get("isLive") and stream.get("hlsUrl"):

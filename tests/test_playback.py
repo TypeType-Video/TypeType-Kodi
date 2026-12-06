@@ -8,17 +8,12 @@ BASE = "https://tt.example/api/"
 
 
 class StreamsTest(unittest.TestCase):
-    def test_youtube_resumes_with_a_session_that_starts_there(self):
+    def test_youtube_plays_the_whole_sabr_manifest(self):
         formats = {"videoOnlyStreams": [{"itag": 299, "height": 1080, "codec": "avc1.64002A"}],
                    "audioStreams": [{"itag": 140, "codec": "mp4a.40.2"}]}
-        opener = Opener([("GET", "/api/streams/youtube/sabr", Reply(200, formats)),
-                         ("GET", "/api/streams/youtube/sabr", Reply(200, formats))])
-        api = Client(BASE, MemoryStore(), opener)
-        resumed = streams.resolve(api, "https://www.youtube.com/watch?v=dQw4w9WgXcQ", 42000)
-        self.assertEqual(BASE + "sabr/manifest/dQw4w9WgXcQ?videoItag=299&audioItag=140&startTimeMs=42000", resumed.url)
-        self.assertEqual((True, streams.DASH), (resumed.starts_at_resume, resumed.mime))
-        fresh = streams.resolve(api, "https://youtu.be/dQw4w9WgXcQ")
-        self.assertEqual((BASE + "sabr/manifest/dQw4w9WgXcQ?videoItag=299&audioItag=140", False), (fresh.url, fresh.starts_at_resume))
+        api = Client(BASE, MemoryStore(), Opener([("GET", "/api/streams/youtube/sabr", Reply(200, formats))]))
+        source = streams.resolve(api, "https://www.youtube.com/watch?v=dQw4w9WgXcQ")
+        self.assertEqual((BASE + "sabr/manifest/dQw4w9WgXcQ?videoItag=299&audioItag=140", streams.DASH), (source.url, source.mime))
 
     def test_youtube_formats_stay_under_the_cap_and_prefer_h264(self):
         stream = {"videoOnlyStreams": [{"itag": 315, "height": 2160, "codec": "vp9"},

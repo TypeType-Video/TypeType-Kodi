@@ -59,7 +59,7 @@ def play(handle, params):
         if start is None:
             xbmcplugin.setResolvedUrl(handle, False, xbmcgui.ListItem())
             return
-        source = streams.resolve(api, url, start, max_height())
+        source = streams.resolve(api, url, max_height())
     except ApiError as failure:
         show_error(failure)
         xbmcplugin.setResolvedUrl(handle, False, xbmcgui.ListItem())
@@ -81,19 +81,17 @@ def play(handle, params):
         item.setProperty("inputstream.adaptive.stream_headers", headers)
     xbmcplugin.setResolvedUrl(handle, True, item)
     if signed_in and not source.live:
-        Tracker(api, params, start, source.starts_at_resume, record=not history_paused(api)).run()
+        Tracker(api, params, start, record=not history_paused(api)).run()
 
 
 class Tracker(xbmc.Player):
     """Follows the playback this call started and keeps the server's position and history up to date."""
 
-    def __init__(self, api, params, start_ms, starts_at_resume, record):
+    def __init__(self, api, params, start_ms, record):
         super().__init__()
         self.api = api
         self.params = params
         self.start_ms = start_ms
-        self.starts_at_resume = starts_at_resume
-        self.offset_ms = 0
         self.record = record
         self.position_ms = start_ms
         self.av_started = False
@@ -108,12 +106,7 @@ class Tracker(xbmc.Player):
             if monitor.waitForAbort(0.5) or waited > START_TIMEOUT_S * 2:
                 return
             waited += 1
-        if self.start_ms and self.starts_at_resume:
-            # A manifest that begins at the resume point plays from there, but Kodi may count its clock from 0.
-            clock_ms = int(self.getTime() * 1000)
-            if clock_ms < self.start_ms - 10000:
-                self.offset_ms = self.start_ms - clock_ms
-        elif self.start_ms:
+        if self.start_ms:
             # Kodi drops a start offset on a resolved adaptive stream, so the resume point is a seek once audio and
             # video run.
             self.seekTime(self.start_ms / 1000)
@@ -121,7 +114,7 @@ class Tracker(xbmc.Player):
         since = 0
         while not monitor.abortRequested() and self.isPlayingVideo():
             try:
-                self.position_ms = int(self.getTime() * 1000) + self.offset_ms
+                self.position_ms = int(self.getTime() * 1000)
             except RuntimeError:
                 break
             since += 1
