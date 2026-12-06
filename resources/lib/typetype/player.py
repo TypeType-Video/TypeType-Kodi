@@ -7,7 +7,7 @@ import xbmcplugin
 from . import streams
 from .client import ApiError
 from .ui import ADDON, client, show_error, text
-from .videos import clock
+from .videos import clock, history_lines
 
 SAVE_EVERY_S = 10
 START_TIMEOUT_S = 60
@@ -128,6 +128,8 @@ class Tracker(xbmc.Player):
         if not self.record:
             return
         url = self.params["url"]
+        if first:
+            self.replace_history(url)
         try:
             if first:
                 self.api.call("POST", "history", body={
@@ -143,3 +145,11 @@ class Tracker(xbmc.Player):
             self.api.call("PUT", "progress", {"url": url}, {"position": self.position_ms})
         except ApiError as failure:
             xbmc.log(f"[TypeType] progress not saved: {failure.status} {failure.code}", xbmc.LOGWARNING)
+
+    def replace_history(self, url):
+        title = self.params.get("title", "")
+        try:
+            for line in history_lines(self.api.get("history", {"q": title, "limit": 50} if title else {"limit": 60}), url):
+                self.api.call("DELETE", "history/" + line)
+        except ApiError as failure:
+            xbmc.log(f"[TypeType] earlier history kept: {failure.status} {failure.code}", xbmc.LOGWARNING)

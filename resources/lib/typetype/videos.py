@@ -25,6 +25,12 @@ def videos(items):
     return out
 
 
+def history_lines(entries, url):
+    """The ids of the history lines of one video: the server keeps every line it is sent, so a new watch replaces
+    them, as the web does."""
+    return [e["id"] for e in entries or [] if isinstance(e, dict) and e.get("url") == url and e.get("id")]
+
+
 def clock(seconds):
     seconds = max(int(seconds), 0)
     hours, rest = divmod(seconds, 3600)

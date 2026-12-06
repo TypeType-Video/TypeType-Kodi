@@ -56,6 +56,9 @@ def video_item(handle, api, video):
     tag.setPlot(video["description"])
     if video["duration"] > 0:
         tag.setDuration(video["duration"])
+    # The add-on asks where to start from the server's position; an empty resume point keeps Kodi from also offering
+    # the bookmark it saved itself, which would be a second menu.
+    tag.setResumePoint(0, max(video["duration"], 1))
     if video["channel"]:
         tag.setStudios([video["channel"]])
     item.setProperty("IsPlayable", "true")

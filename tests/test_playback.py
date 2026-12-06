@@ -71,3 +71,11 @@ class VideosTest(unittest.TestCase):
 
     def test_clock(self):
         self.assertEqual(("0:05", "1:01", "1:00:00"), (videos.clock(5), videos.clock(61), videos.clock(3600)))
+
+
+class HistoryLinesTest(unittest.TestCase):
+    def test_only_the_lines_of_that_video_are_replaced(self):
+        entries = [{"id": "a", "url": "https://youtu.be/x"}, {"id": "b", "url": "https://youtu.be/y"},
+                   {"id": "c", "url": "https://youtu.be/x"}, {"url": "https://youtu.be/x"}, "bad"]
+        self.assertEqual(["a", "c"], videos.history_lines(entries, "https://youtu.be/x"))
+        self.assertEqual([], videos.history_lines(None, "https://youtu.be/x"))
