@@ -166,3 +166,35 @@ msgstr ""
 msgctxt "#30057"
 msgid "The site {0} reads from refused the request."
 msgstr ""
+
+msgctxt "#30060"
+msgid "YouTube blocks this age-restricted video on this server."
+msgstr ""
+
+msgctxt "#30061"
+msgid "This video needs a Google account. Connect one to your TypeType account on the website, then try again."
+msgstr ""
+
+msgctxt "#30062"
+msgid "This video is for the channel's members only."
+msgstr ""
+
+msgctxt "#30063"
+msgid "This video is private."
+msgstr ""
+
+msgctxt "#30064"
+msgid "This video is not available in the country of this server."
+msgstr ""
+
+msgctxt "#30065"
+msgid "This video is paid content on YouTube."
+msgstr ""
+
+msgctxt "#30066"
+msgid "This video is not available."
+msgstr ""
+
+msgctxt "#30067"
+msgid "YouTube: {0}"
+msgstr ""
