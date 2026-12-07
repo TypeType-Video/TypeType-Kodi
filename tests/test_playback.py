@@ -2,7 +2,7 @@ import unittest
 
 from tests.fakes import MemoryStore, Opener, Reply
 from typetype import errors, streams, videos
-from typetype.client import ApiError, Client
+from typetype.client import ApiError, Client, parse_error
 
 BASE = "https://tt.example/api/"
 
@@ -54,6 +54,15 @@ class ErrorsTest(unittest.TestCase):
     def test_plugin_failures_name_the_plugin(self):
         self.assertEqual((30055, ["PeerTube"]), errors.describe(ApiError(503, "upstream_unavailable", plugin="PeerTube")))
         self.assertEqual((30051, ["PeerTube"]), errors.describe(ApiError(502, "plugin_invalid_output", plugin="PeerTube")))
+
+    def test_videos_youtube_blocks_say_why_and_keep_their_youtube_page(self):
+        body = b'{"code":"age_restricted","youtubeUrl":"https://www.youtube.com/watch?v=abc"}'
+        error = parse_error(403, body)
+        self.assertEqual("https://www.youtube.com/watch?v=abc", error.youtube_url)
+        self.assertEqual((30060, []), errors.describe(error))
+        foreign = parse_error(404, b'{"code":"content_unavailable","youtubeUrl":"https://example.com/watch?v=abc"}')
+        self.assertEqual("", foreign.youtube_url)
+        self.assertEqual((errors.SERVER, []), errors.describe(foreign))
 
     def test_other_failures(self):
         self.assertEqual((errors.UNREACHABLE, []), errors.describe(ApiError(0, "network")))
