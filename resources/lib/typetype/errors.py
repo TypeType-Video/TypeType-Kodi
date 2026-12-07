@@ -10,6 +10,18 @@ PLUGIN_MESSAGES = {
     "upstream_blocked": 30057,
 }
 
+# A video YouTube refuses to everyone, with the reason the server names; the viewer gets its YouTube page.
+YOUTUBE_BLOCKS = {
+    "age_restricted": 30060,
+    "youtube_session_required": 30061,
+    "members_only": 30062,
+    "private_content": 30063,
+    "geographic_restriction": 30064,
+    "paid_content": 30065,
+    "content_unavailable": 30066,
+}
+WATCH_ON_YOUTUBE = 30067
+
 UNREACHABLE = 30036
 SIGN_IN = 30038
 SERVER = 30040
@@ -23,6 +35,8 @@ def describe(error):
     plugin = getattr(error, "plugin", "")
     if plugin and code in PLUGIN_MESSAGES:
         return PLUGIN_MESSAGES[code], [plugin]
+    if getattr(error, "youtube_url", "") and code in YOUTUBE_BLOCKS:
+        return YOUTUBE_BLOCKS[code], []
     status = getattr(error, "status", None)
     if status == 0:
         return UNREACHABLE, []
