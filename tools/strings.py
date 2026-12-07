@@ -60,7 +60,7 @@ STRINGS = [
      "Cette vidéo n'est pas disponible dans le pays de ce serveur."),
     (30065, "This video is paid content on YouTube.", "Cette vidéo est payante sur YouTube."),
     (30066, "This video is not available.", "Cette vidéo n'est pas disponible."),
-    (30067, "Watch it on YouTube: {0}", "Regarde-la sur YouTube : {0}"),
+    (30067, "YouTube: {0}", "YouTube : {0}"),
 ]
 
 HEADER = '''# Kodi Media Center language file

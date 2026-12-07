@@ -196,5 +196,5 @@ msgid "This video is not available."
 msgstr ""
 
 msgctxt "#30067"
-msgid "Watch it on YouTube: {0}"
+msgid "YouTube: {0}"
 msgstr ""
