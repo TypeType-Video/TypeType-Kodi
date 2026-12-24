@@ -135,6 +135,14 @@ msgctxt "#30041"
 msgid "This video cannot be played here."
 msgstr ""
 
+msgctxt "#30042"
+msgid "Too many sign-in attempts. Wait ten minutes, then try again."
+msgstr ""
+
+msgctxt "#30043"
+msgid "The server could not create a sign-in code. If it is yours, check that its cache (Dragonfly) is running."
+msgstr ""
+
 msgctxt "#30050"
 msgid "{0} took too long to answer. Try again in a moment."
 msgstr ""

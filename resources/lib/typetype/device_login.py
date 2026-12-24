@@ -35,7 +35,7 @@ class DeviceLogin:
             self.client.keep_refresh(headers)
             return "approved"
         code = reply.get("code", "")
-        if code in PENDING:
+        if code in PENDING or status >= 500:
             return "pending"
         if code == "slow_down":
             self.interval += 1

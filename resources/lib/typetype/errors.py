@@ -26,6 +26,9 @@ UNREACHABLE = 30036
 SIGN_IN = 30038
 SERVER = 30040
 UNPLAYABLE = 30041
+CODES_DISABLED = 30035
+TOO_MANY_SIGN_INS = 30042
+NO_SIGN_IN_CODE = 30043
 
 
 def describe(error):
@@ -45,3 +48,15 @@ def describe(error):
     if code in ("no_playable_streams", "playback_unavailable"):
         return UNPLAYABLE, []
     return SERVER, []
+
+
+def describe_sign_in(error):
+    """The string id for a sign-in code the server did not give. The server keeps these codes in its cache only: with
+    the cache down, everything else still works and this call alone fails or hangs."""
+    if error.code == "device_login_disabled":
+        return CODES_DISABLED
+    if error.status == 429:
+        return TOO_MANY_SIGN_INS
+    if error.status == 0 and error.code != "timeout":
+        return UNREACHABLE
+    return NO_SIGN_IN_CODE

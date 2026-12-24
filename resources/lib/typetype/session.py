@@ -5,7 +5,7 @@ import urllib.request
 import xbmc
 import xbmcgui
 
-from . import instance
+from . import errors, instance
 from .client import USER_AGENT, ApiError, Client
 from .device_login import DeviceLogin
 from .ui import ADDON, store, text
@@ -47,7 +47,8 @@ def sign_in():
     try:
         code = login.start()
     except ApiError as failure:
-        xbmcgui.Dialog().ok("TypeType", text(30035 if failure.code == "device_login_disabled" else 30036))
+        xbmc.log(f"[TypeType] sign-in: {failure.status} {failure.code} {failure.request_id} {failure}", xbmc.LOGWARNING)
+        xbmcgui.Dialog().ok("TypeType", text(errors.describe_sign_in(failure)))
         return
     page = instance.device_link(session.get("api_base"), code)
     dialog = xbmcgui.DialogProgress()

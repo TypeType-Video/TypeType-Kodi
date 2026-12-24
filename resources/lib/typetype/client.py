@@ -98,7 +98,8 @@ class Client:
         except urllib.error.HTTPError as failure:
             return failure.code, failure.headers, failure.read()
         except (urllib.error.URLError, OSError) as failure:
-            raise ApiError(0, "network", str(failure)) from failure
+            late = isinstance(getattr(failure, "reason", failure), TimeoutError)
+            raise ApiError(0, "timeout" if late else "network", str(failure)) from failure
 
     def _send(self, method, path, query, body, auth):
         status, headers, payload = self.raw(method, path, query, body, auth)
