@@ -26,6 +26,13 @@ class StreamsTest(unittest.TestCase):
         self.assertEqual((247, 140), streams.youtube_formats(stream, 720))
         self.assertEqual((None, None), streams.youtube_formats({}, 1080))
 
+    def test_a_running_live_plays_its_playlist(self):
+        for service, url in (("youtube/sabr", "https://www.youtube.com/watch?v=dQw4w9WgXcQ"),
+                             ("bilibili", "https://live.bilibili.com/1")):
+            opener = Opener([("GET", "/api/streams/" + service, Reply(200, {"isLive": True, "hlsUrl": "/streams/live.m3u8"}))])
+            source = streams.resolve(Client(BASE, MemoryStore(), opener), url)
+            self.assertEqual((BASE + "streams/live.m3u8", streams.HLS, True), (source.url, source.mime, source.live))
+
     def test_providers_play_one_server_manifest(self):
         opener = Opener([("GET", "/api/streams/niconico", Reply(200, {"isLive": False})),
                          ("GET", "/api/streams/bilibili", Reply(200, {"isLive": False}))])
