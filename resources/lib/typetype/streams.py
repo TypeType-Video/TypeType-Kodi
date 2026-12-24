@@ -47,6 +47,13 @@ def youtube_formats(stream, max_height):
     return video, audio
 
 
+def live_source(client, stream):
+    """The playlist of a running live: the server builds no manifest for it, as it has no end yet."""
+    if stream.get("isLive") and stream.get("hlsUrl"):
+        return Source(client.absolute(stream["hlsUrl"]), HLS, live=True)
+    return None
+
+
 def resolve(client, url, max_height=1080):
     """What Kodi plays: one address per video. YouTube plays its SABR session as one static manifest, BiliBili the
     server's MPD over its direct streams, NicoNico the server's HLS master over its separate playlists, and plugins
@@ -56,12 +63,17 @@ def resolve(client, url, max_height=1080):
         video_id = youtube_id(url)
         if video_id is None:
             return None
-        video, audio = youtube_formats(client.get("streams/youtube/sabr", {"url": url}) or {}, max_height)
+        stream = client.get("streams/youtube/sabr", {"url": url}) or {}
+        live = live_source(client, stream)
+        if live is not None:
+            return live
+        video, audio = youtube_formats(stream, max_height)
         return Source(client.url("sabr/manifest/" + video_id, {"videoItag": video, "audioItag": audio}), DASH)
     if kind in ("bilibili", "niconico"):
         stream = client.get("streams/" + kind, {"url": url}) or {}
-        if stream.get("isLive") and stream.get("hlsUrl"):
-            return Source(client.absolute(stream["hlsUrl"]), HLS, live=True)
+        live = live_source(client, stream)
+        if live is not None:
+            return live
         if kind == "niconico":
             return Source(client.url("streams/manifest", {"url": url, "format": "hls"}), HLS)
         return Source(client.url("streams/manifest", {"url": url}), DASH)

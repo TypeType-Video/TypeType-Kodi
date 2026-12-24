@@ -37,6 +37,10 @@ def client(session=None):
 def show_error(error):
     string_id, args = errors.describe(error)
     xbmc.log(f"[TypeType] {error.status} {error.code} {error.request_id} {error}", xbmc.LOGWARNING)
+    youtube_url = getattr(error, "youtube_url", "")
+    if youtube_url and string_id in errors.YOUTUBE_BLOCKS.values():
+        xbmcgui.Dialog().ok("TypeType", text(string_id) + "\n" + text(errors.WATCH_ON_YOUTUBE, youtube_url))
+        return
     xbmcgui.Dialog().notification("TypeType", text(string_id, *args), xbmcgui.NOTIFICATION_WARNING, 6000)
 
 

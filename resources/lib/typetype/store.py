@@ -21,9 +21,7 @@ class FileStore:
         self._save()
 
     def clear(self):
-        api_base = self.data.get("api_base")
-        address = self.data.get("address")
-        self.data = {k: v for k, v in (("api_base", api_base), ("address", address)) if v}
+        self.data = {k: v for k, v in self.data.items() if k in ("api_base", "address", "device_id") and v}
         self._save()
 
     def _save(self):

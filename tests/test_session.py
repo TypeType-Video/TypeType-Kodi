@@ -1,8 +1,9 @@
 import unittest
+import urllib.error
 
 from tests.fakes import MemoryStore, Opener, Reply
-from typetype import instance
-from typetype.client import Client
+from typetype import errors, instance
+from typetype.client import ApiError, Client
 from typetype.device_login import DeviceLogin
 
 
@@ -56,3 +57,33 @@ class DeviceLoginTest(unittest.TestCase):
         ])
         login = DeviceLogin(Client("https://tt.example/api/", MemoryStore(), opener), "Kodi")
         self.assertEqual(["denied", "expired"], [login.poll(), login.poll()])
+
+    def test_a_server_failure_does_not_end_the_wait(self):
+        opener = Opener([("POST", "/api/auth/device/token", Reply(500, {"code": "internal_error"}))])
+        login = DeviceLogin(Client("https://tt.example/api/", MemoryStore(), opener), "Kodi")
+        self.assertEqual("pending", login.poll())
+
+    def test_names_the_reason_no_code_was_given(self):
+        def reason(reply):
+            opener = Opener([("POST", "/api/auth/device/start", reply)])
+            with self.assertRaises(ApiError) as failed:
+                DeviceLogin(Client("https://tt.example/api/", MemoryStore(), opener), "Kodi").start()
+            return errors.describe_sign_in(failed.exception)
+
+        self.assertEqual(errors.CODES_DISABLED, reason(Reply(403, {"code": "device_login_disabled"})))
+        self.assertEqual(errors.TOO_MANY_SIGN_INS, reason(Reply(429, {"code": "rate_limited"})))
+        self.assertEqual(errors.NO_SIGN_IN_CODE, reason(Reply(500, {"code": "internal_error"})))
+
+    def test_only_a_server_that_does_not_answer_is_unreachable(self):
+        def reason(failure):
+            def fail(request, timeout=None):
+                raise failure
+
+            opener = type("Down", (), {"open": staticmethod(fail)})()
+            with self.assertRaises(ApiError) as failed:
+                DeviceLogin(Client("https://tt.example/api/", MemoryStore(), opener), "Kodi").start()
+            return errors.describe_sign_in(failed.exception)
+
+        self.assertEqual(errors.UNREACHABLE, reason(urllib.error.URLError(ConnectionRefusedError("refused"))))
+        self.assertEqual(errors.NO_SIGN_IN_CODE, reason(TimeoutError("timed out")))
+        self.assertEqual(errors.NO_SIGN_IN_CODE, reason(urllib.error.URLError(TimeoutError("timed out"))))

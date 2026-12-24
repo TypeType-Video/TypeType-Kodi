@@ -6,10 +6,12 @@ import xbmcplugin
 
 from . import streams
 from .client import ApiError
+from .presence import Presence
 from .ui import ADDON, client, show_error, text
 from .videos import clock, history_lines
 
 SAVE_EVERY_S = 10
+PRESENCE_EVERY_S = 15
 START_TIMEOUT_S = 60
 RESUME_MIN_MS = 5000
 
@@ -80,24 +82,48 @@ def play(handle, params):
         item.setProperty("inputstream.adaptive.manifest_headers", headers)
         item.setProperty("inputstream.adaptive.stream_headers", headers)
     xbmcplugin.setResolvedUrl(handle, True, item)
-    if signed_in and not source.live:
-        Tracker(api, params, start, record=not history_paused(api)).run()
+    if signed_in:
+        presence = Presence(api, params, source.live, ADDON.getAddonInfo("version"),
+                            xbmc.getInfoLabel("System.FriendlyName")[:60])
+        Tracker(api, params, start, record=not source.live and not history_paused(api), presence=presence).run()
 
 
 class Tracker(xbmc.Player):
     """Follows the playback this call started and keeps the server's position and history up to date."""
 
-    def __init__(self, api, params, start_ms, record):
+    def __init__(self, api, params, start_ms, record, presence):
         super().__init__()
         self.api = api
         self.params = params
         self.start_ms = start_ms
         self.record = record
+        self.presence = presence
         self.position_ms = start_ms
         self.av_started = False
+        self.changed = False
 
     def onAVStarted(self):
         self.av_started = True
+
+    def onPlayBackPaused(self):
+        self.changed = True
+
+    def onPlayBackResumed(self):
+        self.changed = True
+
+    def onPlayBackSeek(self, time, seekOffset):
+        self.changed = True
+
+    def onPlayBackSpeedChanged(self, speed):
+        self.changed = True
+
+    def report(self):
+        paused = xbmc.getCondVisibility("Player.Paused")
+        try:
+            speed = float(xbmc.getInfoLabel("Player.PlaySpeed") or 1)
+        except ValueError:
+            speed = 1.0
+        self.presence.progress(self.position_ms, paused, speed)
 
     def run(self):
         monitor = xbmc.Monitor()
@@ -111,18 +137,26 @@ class Tracker(xbmc.Player):
             # video run.
             self.seekTime(self.start_ms / 1000)
         self.save(first=True)
+        self.presence.start(self.start_ms)
         since = 0
+        reported = 0
         while not monitor.abortRequested() and self.isPlayingVideo():
             try:
                 self.position_ms = int(self.getTime() * 1000)
             except RuntimeError:
                 break
             since += 1
+            reported += 1
             if since >= SAVE_EVERY_S:
                 since = 0
                 self.save()
+            if self.changed or reported >= PRESENCE_EVERY_S:
+                self.changed = False
+                reported = 0
+                self.report()
             monitor.waitForAbort(1)
         self.save()
+        self.presence.stop()
 
     def save(self, first=False):
         if not self.record:

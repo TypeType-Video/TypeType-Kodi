@@ -8,15 +8,19 @@ REFRESH_COOKIE = "refresh_token"
 USER_AGENT = "TypeType-Kodi/1"
 
 
+YOUTUBE_WATCH = "https://www.youtube.com/watch?v="
+
+
 class ApiError(Exception):
     """A failed call: the HTTP status, the server's error code, and the plugin that answered, if any."""
 
-    def __init__(self, status, code="", message="", plugin="", request_id=""):
+    def __init__(self, status, code="", message="", plugin="", request_id="", youtube_url=""):
         super().__init__(message or code or str(status))
         self.status = status
         self.code = code
         self.plugin = plugin
         self.request_id = request_id
+        self.youtube_url = youtube_url
 
 
 def parse_error(status, body):
@@ -28,8 +32,9 @@ def parse_error(status, body):
         data = {}
     plugin = data.get("plugin") if isinstance(data.get("plugin"), dict) else {}
     code = data.get("code") or (data.get("error") if isinstance(data.get("error"), str) else "") or ""
+    youtube_url = data.get("youtubeUrl") if isinstance(data.get("youtubeUrl"), str) else ""
     return ApiError(status, code, str(data.get("message") or data.get("error") or ""), plugin.get("name") or "",
-                    data.get("requestId") or "")
+                    data.get("requestId") or "", youtube_url if youtube_url.startswith(YOUTUBE_WATCH) else "")
 
 
 def refresh_cookie(headers):
@@ -93,7 +98,8 @@ class Client:
         except urllib.error.HTTPError as failure:
             return failure.code, failure.headers, failure.read()
         except (urllib.error.URLError, OSError) as failure:
-            raise ApiError(0, "network", str(failure)) from failure
+            late = isinstance(getattr(failure, "reason", failure), TimeoutError)
+            raise ApiError(0, "timeout" if late else "network", str(failure)) from failure
 
     def _send(self, method, path, query, body, auth):
         status, headers, payload = self.raw(method, path, query, body, auth)

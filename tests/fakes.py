@@ -15,7 +15,7 @@ class MemoryStore:
         self.data[key] = value
 
     def clear(self):
-        self.data = {k: v for k, v in self.data.items() if k in ("api_base", "address")}
+        self.data = {k: v for k, v in self.data.items() if k in ("api_base", "address", "device_id")}
 
 
 class Reply:

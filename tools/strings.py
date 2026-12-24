@@ -39,6 +39,10 @@ STRINGS = [
     (30039, "Nothing here yet.", "Rien ici pour l'instant."),
     (30040, "Something went wrong on the server.", "Le serveur a rencontré un problème."),
     (30041, "This video cannot be played here.", "Cette vidéo ne peut pas être lue ici."),
+    (30042, "Too many sign-in attempts. Wait ten minutes, then try again.",
+     "Trop de tentatives de connexion. Attends dix minutes, puis réessaie."),
+    (30043, "The server could not create a sign-in code. If it is yours, check that its cache (Dragonfly) is running.",
+     "Le serveur n'a pas pu créer de code de connexion. S'il est à toi, vérifie que son cache (Dragonfly) tourne."),
     (30050, "{0} took too long to answer. Try again in a moment.",
      "{0} a mis trop de temps à répondre. Réessaie dans un instant."),
     (30051, "{0} failed on this request. The problem is in the plugin, not in TypeType.",
@@ -50,6 +54,17 @@ STRINGS = [
     (30055, "The site {0} reads from is not answering right now.", "Le site que lit {0} ne répond pas pour l'instant."),
     (30056, "This no longer exists on the site {0} reads from.", "Ce contenu n'existe plus sur le site que lit {0}."),
     (30057, "The site {0} reads from refused the request.", "Le site que lit {0} a refusé la demande."),
+    (30060, "YouTube blocks this age-restricted video on this server.",
+     "YouTube bloque cette vidéo soumise à une limite d'âge sur ce serveur."),
+    (30061, "This video needs a Google account. Connect one to your TypeType account on the website, then try again.",
+     "Cette vidéo demande un compte Google. Connecte-en un à ton compte TypeType sur le site, puis réessaie."),
+    (30062, "This video is for the channel's members only.", "Cette vidéo est réservée aux membres de la chaîne."),
+    (30063, "This video is private.", "Cette vidéo est privée."),
+    (30064, "This video is not available in the country of this server.",
+     "Cette vidéo n'est pas disponible dans le pays de ce serveur."),
+    (30065, "This video is paid content on YouTube.", "Cette vidéo est payante sur YouTube."),
+    (30066, "This video is not available.", "Cette vidéo n'est pas disponible."),
+    (30067, "YouTube: {0}", "YouTube : {0}"),
 ]
 
 HEADER = '''# Kodi Media Center language file
